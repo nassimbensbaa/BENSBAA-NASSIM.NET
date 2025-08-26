@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Gestion des Avances des Employés</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            text-align: center;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        .form-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #4a6491;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 100, 145, 0.2);
+        }
+        
+        .dynamic-field {
+            display: none;
+            margin-top: 15px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background-color: #4a6491;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #3a547e;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-edit {
+            background-color: #f39c12;
+        }
+        
+        .btn-edit:hover {
+            background-color: #d35400;
+        }
+        
+        .records-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .notification {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Système de Gestion des Avances des Employés</h1>
+            <p class="description">Gérez les avances de salaire, les frais de réparation de véhicules et les prêts des employés</p>
+        </header>
+        
+        <div id="notification" class="notification"></div>
+        
+        <div class="main-content">
+            <div class="form-section">
+                <h2 class="form-title">Nouvelle Avance</h2>
+                <form id="advance-form">
+                    <div class="form-group">
+                        <label for="week">Semaine:</label>
+                        <input type="week" id="week" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employee">Employé:</label>
+                        <select id="employee" required>
+                            <option value="">Sélectionnez un employé</option>
+                            <option value="1">Ahmed Benali</option>
+                            <option value="2">Fatima Zohra</option>
+                            <option value="3">Mohammed Amine</option>
+                            <option value="4">Samira Kassimi</option>
+                            <option value="5">Hassan El Fassi</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">Montant (DH):</label>
+                        <input type="number" id="amount" min="0" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="type">Type d'avance:</label>
+                        <select id="type" required>
+                            <option value="">Sélectionnez le type</option>
+                            <option value="salary">Avance sur salaire</option>
+                            <option value="repair">Frais de réparation de véhicule</option>
+                            <option value="loan">Prêt (Avance)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="expense-details" class="dynamic-field">
+                        <div class="form-group">
+                            <label for="expense-type">Nature de la dépense:</label>
+                            <select id="expense-type">
+                                <option value="">Sélectionnez la nature</option>
+                                <option value="oil">Changement d'huile</option>
+                                <option value="tires">Changement de pneus</option>
+                                <option value="brakes">Réparation de freins</option>
+                                <option value="engine">Réparation de moteur</option>
+                                <option value="other_repair">Autre réparation</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="loan-details" class="dynamic-field">
+                        <div class="form-group">
+                            <label for="loan-reason">Raison du prêt:</label>
+                            <textarea id="loan-reason" rows="3" placeholder="Décrivez la raison du prêt..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Enregistrer l'avance</button>
+                </form>
+            </div>
+            
+            <div class="records-section">
+                <h2 class="form-title">Historique des Avances</h2>
+                
+                <div class="filters">
+                    <div class="form-group">
+                        <label for="filter-week">Filtrer par semaine:</label>
+                        <input type="week" id="filter-week">
+                    </div>
+                </div>
+                
+                <table id="advances-table">
+                    <thead>
+                        <tr>
+                            <th>Semaine</th>
+                            <th>Employé</th>
+                            <th>Montant</th>
+                            <th>Type</th>
+                            <th>Détails</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2023-S48</td>
+                            <td>Ahmed Benali</td>
+                            <td>1200 DH</td>
+                            <td>Avance sur salaire</td>
+                            <td>-</td>
+                            <td class="actions">
+                                <button class="btn btn-edit">Modifier</button>
+                                <button class="btn btn-delete">Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2023-S47</td>
+                            <td>Fatima Zohra</td>
+                            <td>850 DH</td>
+                            <td>Frais de réparation</td>
+                            <td>Changement de pneus</td>
+                            <td class="actions">
+                                <button class="btn btn-edit">Modifier</button>
+                                <button class="btn btn-delete">Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2023-S47</td>
+                            <td>Mohammed Amine</td>
+                            <td>2000 DH</td>
+                            <td>Prêt</td>
+                            <td>Raison familiale</td>
+                            <td class="actions">
+                                <button class="btn btn-edit">Modifier</button>
+                                <button class="btn btn-delete">Supprimer</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeSelect = document.getElementById('type');
+            const expenseDetails = document.getElementById('expense-details');
+            const loanDetails = document.getElementById('loan-details');
+            const advanceForm = document.getElementById('advance-form');
+            const notification = document.getElementById('notification');
+            
+            // Gérer l'affichage des champs dynamiques
+            typeSelect.addEventListener('change', function() {
+                const selectedValue = this.value;
+                
+                // Masquer tous les champs dynamiques
+                expenseDetails.style.display = 'none';
+                loanDetails.style.display = 'none';
+                
+                // Afficher les champs appropriés
+                if (selectedValue === 'repair') {
+                    expenseDetails.style.display = 'block';
+                } else if (selectedValue === 'loan') {
+                    loanDetails.style.display = 'block';
+                }
+            });
+            
+            // Gérer la soumission du formulaire
+            advanceForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Récupérer les valeurs du formulaire
+                const week = document.getElementById('week').value;
+                const employee = document.getElementById('employee');
+                const employeeName = employee.options[employee.selectedIndex].text;
+                const amount = document.getElementById('amount').value;
+                const type = document.getElementById('type');
+                const typeText = type.options[type.selectedIndex].text;
+                
+                let details = '-';
+                
+                if (type.value === 'repair') {
+                    const expenseType = document.getElementById('expense-type');
+                    details = expenseType.options[expenseType.selectedIndex].text;
+                } else if (type.value === 'loan') {
+                    details = document.getElementById('loan-reason').value;
+                }
+                
+                // Ajouter la nouvelle avance au tableau
+                const table = document.getElementById('advances-table').getElementsByTagName('tbody')[0];
+                const newRow = table.insertRow();
+                
+                newRow.innerHTML = `
+                    <td>${week}</td>
+                    <td>${employeeName}</td>
+                    <td>${amount} DH</td>
+                    <td>${typeText}</td>
+                    <td>${details}</td>
+                    <td class="actions">
+                        <button class="btn btn-edit">Modifier</button>
+                        <button class="btn btn-delete">Supprimer</button>
+                    </td>
+                `;
+                
+                // Ajouter des écouteurs d'événements pour les nouveaux boutons
+                attachEventListenersToRow(newRow);
+                
+                // Afficher une notification de succès
+                showNotification('Avance enregistrée avec succès!', 'success');
+                
+                // Réinitialiser le formulaire
+                advanceForm.reset();
+                expenseDetails.style.display = 'none';
+                loanDetails.style.display = 'none';
+            });
+            
+            // Fonction pour attacher des écouteurs d'événements à une ligne
+            function attachEventListenersToRow(row) {
+                // Événement pour le bouton Supprimer
+                const deleteBtn = row.querySelector('.btn-delete');
+                deleteBtn.addEventListener('click', function() {
+                    row.remove();
+                    showNotification('Avance supprimée avec succès!', 'success');
+                });
+                
+                // Événement pour le bouton Modifier
+                const editBtn = row.querySelector('.btn-edit');
+                editBtn.addEventListener('click', function() {
+                    const cells = row.querySelectorAll('td');
+                    
+                    // Remplir le formulaire avec les données de la ligne
+                    document.getElementById('week').value = cells[0].textContent;
+                    
+                    // Trouver l'employé dans la liste déroulante
+                    const employeeSelect = document.getElementById('employee');
+                    for (let i = 0; i < employeeSelect.options.length; i++) {
+                        if (employeeSelect.options[i].text === cells[1].textContent) {
+                            employeeSelect.selectedIndex = i;
+                            break;
+                        }
+                    }
+                    
+                    document.getElementById('amount').value = parseFloat(cells[2].textContent);
+                    
+                    // Déterminer le type à partir du texte
+                    const typeSelect = document.getElementById('type');
+                    const typeText = cells[3].textContent;
+                    
+                    if (typeText.includes('salaire')) {
+                        typeSelect.value = 'salary';
+                    } else if (typeText.includes('réparation')) {
+                        typeSelect.value = 'repair';
+                        
+                        // Afficher les détails de dépense et définir la valeur
+                        expenseDetails.style.display = 'block';
+                        const expenseType = document.getElementById('expense-type');
+                        const detailText = cells[4].textContent;
+                        
+                        for (let i = 0; i < expenseType.options.length; i++) {
+                            if (expenseType.options[i].text === detailText) {
+                                expenseType.selectedIndex = i;
+                                break;
+                            }
+                        }
+                    } else if (typeText.includes('Prêt')) {
+                        typeSelect.value = 'loan';
+                        
+                        // Afficher les détails du prêt et définir la valeur
+                        loanDetails.style.display = 'block';
+                        document.getElementById('loan-reason').value = cells[4].textContent;
+                    }
+                    
+                    // Supprimer la ligne après avoir rempli le formulaire
+                    row.remove();
+                    
+                    showNotification('Prêt à modifier. Remplissez le formulaire et soumettez à nouveau.', 'success');
+                });
+            }
+            
+            // Fonction pour afficher les notifications
+            function showNotification(message, type) {
+                notification.textContent = message;
+                notification.className = 'notification ' + type;
+                notification.style.display = 'block';
+                
+                // Masquer la notification après 3 secondes
+                setTimeout(function() {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+            
+            // Attacher des écouteurs d'événements aux lignes existantes
+            const existingRows = document.querySelectorAll('#advances-table tbody tr');
+            existingRows.forEach(row => {
+                attachEventListenersToRow(row);
+            });
+            
+            // Fonctionnalité de filtrage par semaine
+            const filterWeek = document.getElementById('filter-week');
+            filterWeek.addEventListener('change', function() {
+                const filterValue = this.value;
+                const rows = document.querySelectorAll('#advances-table tbody tr');
+                
+                rows.forEach(row => {
+                    const weekCell = row.cells[0].textContent;
+                    if (!filterValue || weekCell === filterValue) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
